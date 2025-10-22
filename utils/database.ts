@@ -142,3 +142,19 @@ export const deleteCategory = async (categoryId: string) => {
     return false;
   }
 };
+
+export const getCategories = async () => {
+  try {
+    const categoriesStr = await AsyncStorage.getItem("categories");
+    if (categoriesStr) {
+      const categories = JSON.parse(categoriesStr) as TCategory[];
+      return categories;
+    } else {
+      throw new Error("Categories not found");
+    }
+  } catch (error) {
+    console.error(error);
+    return [];
+  }
+};
+

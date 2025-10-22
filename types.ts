@@ -11,6 +11,7 @@ export type TTransaction = {
   account: Omit<TAccount, "balance">;
   type: "income" | "expense";
   date: number;
+  category: string;
 };
 
 export type TCategory = {

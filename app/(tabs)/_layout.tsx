@@ -59,6 +59,15 @@ export default function TabLayout() {
           ),
         }}
       />
+      <Tabs.Screen
+        name="chart"
+        options={{
+          title: "Chart",
+          tabBarIcon: ({ color }) => (
+            <MaterialIcons size={28} name="bar-chart" color={color} />
+          ),
+        }}
+      />
     </Tabs>
   );
 }

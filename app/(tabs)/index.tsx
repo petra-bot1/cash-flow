@@ -1,4 +1,5 @@
 import Button from "@/components/Button";
+import { TTransaction } from "@/types";
 import Entypo from '@expo/vector-icons/Entypo';
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
@@ -12,7 +13,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
-import { TTransaction } from "../types";
+
 
 
 export default function HomeScreen() {
@@ -39,7 +40,7 @@ export default function HomeScreen() {
 
     getTransactions();
   }, []);
-
+  console.log(transactions)
   return (
     <SafeAreaProvider>
       <SafeAreaView>

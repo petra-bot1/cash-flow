@@ -1,26 +1,32 @@
-import { getAccounts, updateBalance } from "@/utils/database";
+import { TAccount, TCategory } from "@/types";
+import { getAccounts, getCategories, updateBalance } from "@/utils/database";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Picker } from "@react-native-picker/picker";
+import { useRouter } from "expo-router";
+
 import { useEffect, useState } from "react";
 import {
-    Button,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    View,
+  Button,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
 } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { v7 as uuid } from "uuid";
-import { TAccount } from "../types";
+
 
 export default function TransactionAddScreen() {
   const [name, setName] = useState("");
   const [amount, setAmount] = useState("");
   const [type, setType] = useState<"income" | "expense">("expense");
   const [accounts, setAccounts] = useState<TAccount[]>([]);
-  const [selectedAccount, setSelectedAccount] = useState("");
+  const [selectedAccount, setSelectedAccount] = useState<TAccount>();
+  const [selectedCategory, setSelectedCategory] = useState<TCategory>();
+  const [categories, setCategories] = useState<TCategory[]>([]);
+  const router = useRouter()
 
   const handleSave = async () => {
     try {
@@ -33,10 +39,11 @@ export default function TransactionAddScreen() {
           account: {
             id: selectedAccount,
             name: accounts.find(({ id }) => {
-              return id === selectedAccount;
+              return id === selectedAccount!.id;
             })?.name,
           },
           date: Date.now(),
+          category: type === "income" ? "" : selectedCategory?.id
         },
       ];
       const currentData = await AsyncStorage.getItem("transactions");
@@ -45,9 +52,10 @@ export default function TransactionAddScreen() {
         data = data.concat(currentDataArr);
       }
       await AsyncStorage.setItem("transactions", JSON.stringify(data));
-      await updateBalance(selectedAccount, type, parseInt(amount));
+      await updateBalance(selectedAccount!.id, type, parseInt(amount));
       setName("");
       setAmount("");
+      router.navigate("/")
     } catch (error) {
       console.error(error);
     }
@@ -58,7 +66,14 @@ export default function TransactionAddScreen() {
       const accounts = await getAccounts();
       setAccounts(accounts);
       if (accounts.length !== 0) {
-        setSelectedAccount(accounts[0].id);
+        setSelectedAccount(accounts[0]);
+      }
+    })();
+    (async () => {
+      const categories = await getCategories();
+      setCategories(categories);
+      if (categories.length !== 0) {
+        setSelectedCategory(categories[0]);
       }
     })();
   }, []);
@@ -124,15 +139,28 @@ export default function TransactionAddScreen() {
             <View style={{ borderWidth: 1, borderRadius: 10 }}>
               <Picker
                 selectedValue={selectedAccount}
-                onValueChange={(id) => {
-                  setSelectedAccount(id);
+                onValueChange={(account) => {
+                  setSelectedAccount(account);
                 }}
               >
-                {accounts.map(({ id, name }) => {
-                  return <Picker.Item label={name} value={id} key={id} />;
+                {accounts.map((account) => {
+                  return <Picker.Item label={account.name} value={account} key={account.id} />;
                 })}
               </Picker>
             </View>
+
+            {type === "expense" &&  <View style={{ borderWidth: 1, borderRadius: 10 }}>
+              <Picker selectedValue={selectedCategory} onValueChange={(category) => {
+                setSelectedCategory(category)
+              }}>
+                {
+                  categories.map((category) => {
+                    return <Picker.Item label={category.name} value={category} key={category.id} />;
+                  })
+                }
+
+              </Picker>
+            </View>}
 
             <Button title="Save" onPress={handleSave} />
           </View>

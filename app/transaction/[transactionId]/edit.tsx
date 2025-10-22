@@ -1,5 +1,5 @@
-import { TAccount, TTransaction } from "@/app/types";
 import Screen from "@/components/Screen";
+import { TAccount, TTransaction } from "@/types";
 import {
   deleteTransaction,
   getAccounts,
@@ -43,6 +43,7 @@ const TransactionEditScreen = () => {
           })!.name,
         },
         date: Date.now(),
+        category:"",
       };
 
       if (await updateTransaction(data)) {
